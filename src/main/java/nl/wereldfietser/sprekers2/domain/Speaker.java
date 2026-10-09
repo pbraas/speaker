@@ -7,6 +7,9 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -14,6 +17,8 @@ import lombok.Setter;
 
 import java.time.LocalDate;
 import java.time.Period;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "speakers")
@@ -75,10 +80,40 @@ public class Speaker {
     @Column(name = "admin_note", columnDefinition = "TEXT")
     private String adminNote;
 
+    @OneToMany(mappedBy = "speaker")
+    private List<SpeakerTopic> speakerTopics = new ArrayList<>();
+
+    @OneToMany(mappedBy = "speaker")
+    private List<Presentation> presentations = new ArrayList<>();
+
     public Integer getAge() {
         if (birthDate == null) {
             return null;
         }
         return Period.between(birthDate, LocalDate.now()).getYears();
+    }
+
+    @PrePersist
+    @PreUpdate
+    private void updateFullName() {
+        StringBuilder builder = new StringBuilder();
+
+        if (firstName != null && !firstName.isBlank()) {
+            builder.append(firstName.trim());
+        }
+        if (infix != null && !infix.isBlank()) {
+            if (builder.length() > 0) {
+                builder.append(' ');
+            }
+            builder.append(infix.trim());
+        }
+        if (lastName != null && !lastName.isBlank()) {
+            if (builder.length() > 0) {
+                builder.append(' ');
+            }
+            builder.append(lastName.trim());
+        }
+
+        this.fullName = builder.toString();
     }
 }

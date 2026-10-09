@@ -1,43 +1,40 @@
 package nl.wereldfietser.sprekers2.domain;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
 import java.time.LocalDate;
 
+@Entity
+@Table(name = "presentations")
+@Getter
+@Setter
+@NoArgsConstructor
 public class Presentation {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "speaker_id", nullable = false)
+    private Speaker speaker;
+
+    @Column(name = "presentation_date", nullable = false)
     private LocalDate presentationDate;
+
+    @Column(name = "subject", nullable = false, length = 200)
     private String subject;
+
+    @Column(name = "occasion", nullable = false, length = 120)
     private String occasion;
-
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public LocalDate getPresentationDate() {
-        return presentationDate;
-    }
-
-    public void setPresentationDate(LocalDate presentationDate) {
-        this.presentationDate = presentationDate;
-    }
-
-    public String getSubject() {
-        return subject;
-    }
-
-    public void setSubject(String subject) {
-        this.subject = subject;
-    }
-
-    public String getOccasion() {
-        return occasion;
-    }
-
-    public void setOccasion(String occasion) {
-        this.occasion = occasion;
-    }
 }

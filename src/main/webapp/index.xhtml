@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Sprekers - Aanmelding</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 24px; max-width: 860px; }
+        form { display: grid; gap: 10px; }
+        .row { display: grid; grid-template-columns: 180px 1fr; gap: 10px; align-items: center; }
+        input, select, textarea, button { padding: 8px; font-size: 14px; }
+        textarea { min-height: 90px; }
+        .actions { display: flex; gap: 10px; }
+        .msg { margin-top: 12px; padding: 8px; border-radius: 4px; }
+        .ok { background: #e8f9e8; }
+        .err { background: #ffe9e9; }
+    </style>
+</head>
+<body>
+<h1>Spreker aanmelden</h1>
+
+<form id="speakerForm">
+    <div class="row"><label for="firstName">Voornaam*</label><input id="firstName" required/></div>
+    <div class="row"><label for="infix">Tussenvoegsel</label><input id="infix"/></div>
+    <div class="row"><label for="lastName">Achternaam*</label><input id="lastName" required/></div>
+
+    <div class="row"><label for="postalCode">Postcode*</label><input id="postalCode" required placeholder="1234AB"/></div>
+    <div class="row"><label for="houseNumber">Huisnummer*</label><input id="houseNumber" required/></div>
+    <div class="row">
+        <label></label>
+        <button type="button" id="lookupBtn">Zoek adres op postcode</button>
+    </div>
+
+    <div class="row"><label for="address">Adres</label><input id="address"/></div>
+    <div class="row"><label for="city">Plaats</label><input id="city"/></div>
+
+    <div class="row"><label for="emailAddress">E-mail*</label><input id="emailAddress" type="email" required/></div>
+    <div class="row"><label for="phoneNumber">Telefoon</label><input id="phoneNumber"/></div>
+    <div class="row"><label for="birthDate">Geboortedatum</label><input id="birthDate" type="date"/></div>
+    <div class="row"><label for="gender">Geslacht</label>
+        <select id="gender">
+            <option value="">-- kies --</option>
+            <option value="FEMALE">Vrouw</option>
+            <option value="MALE">Man</option>
+            <option value="NON_BINARY">Non-binair</option>
+            <option value="PREFER_NOT_TO_SAY">Zeg ik liever niet</option>
+            <option value="OTHER">Anders</option>
+        </select>
+    </div>
+    <div class="row"><label for="socialLinks">Socials</label><textarea id="socialLinks"></textarea></div>
+    <div class="row"><label for="recentTravels">Reizen laatste 3 jaar</label><textarea id="recentTravels"></textarea></div>
+    <div class="row"><label for="speakerNote">Opmerking spreker</label><textarea id="speakerNote"></textarea></div>
+
+    <div class="actions">
+        <button type="submit">Opslaan</button>
+    </div>
+</form>
+
+<div id="message"></div>
+
+<script>
+    const appContext = "/" + window.location.pathname.split("/")[1];
+    const apiBase = window.location.origin + appContext + "/api";
+
+    const messageEl = document.getElementById("message");
+
+    function showMessage(text, ok) {
+        messageEl.className = "msg " + (ok ? "ok" : "err");
+        messageEl.textContent = text;
+    }
+
+    document.getElementById("lookupBtn").addEventListener("click", async () => {
+        const postalCode = document.getElementById("postalCode").value.trim();
+        const houseNumber = document.getElementById("houseNumber").value.trim();
+
+        if (!postalCode || !houseNumber) {
+            showMessage("Vul postcode en huisnummer in.", false);
+            return;
+        }
+
+        const res = await fetch(`${apiBase}/postcode/lookup?postcode=${encodeURIComponent(postalCode)}&houseNumber=${encodeURIComponent(houseNumber)}`);
+        if (!res.ok) {
+            showMessage("Adres lookup mislukt.", false);
+            return;
+        }
+
+        const data = await res.json();
+        const docs = data && data.response && data.response.docs ? data.response.docs : [];
+        if (docs.length === 0) {
+            showMessage("Geen adres gevonden voor deze postcode/huisnummer.", false);
+            return;
+        }
+
+        const doc = docs[0];
+        const straat = doc.straatnaam || "";
+        const nr = doc.huisnummer || houseNumber;
+        const plaats = doc.woonplaatsnaam || "";
+
+        document.getElementById("address").value = `${straat} ${nr}`.trim();
+        document.getElementById("city").value = plaats;
+        showMessage("Adres gevonden.", true);
+    });
+
+    document.getElementById("speakerForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        const payload = {
+            approved: false,
+            firstName: document.getElementById("firstName").value.trim(),
+            infix: document.getElementById("infix").value.trim() || null,
+            lastName: document.getElementById("lastName").value.trim(),
+            address: document.getElementById("address").value.trim() || null,
+            postalCode: document.getElementById("postalCode").value.trim() || null,
+            city: document.getElementById("city").value.trim() || null,
+            emailAddress: document.getElementById("emailAddress").value.trim(),
+            phoneNumber: document.getElementById("phoneNumber").value.trim() || null,
+            birthDate: document.getElementById("birthDate").value || null,
+            gender: document.getElementById("gender").value || null,
+            socialLinks: document.getElementById("socialLinks").value.trim() || null,
+            recentTravels: document.getElementById("recentTravels").value.trim() || null,
+            speakerNote: document.getElementById("speakerNote").value.trim() || null,
+            adminNote: null
+        };
+
+        const res = await fetch(`${apiBase}/speakers`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+        });
+
+        if (!res.ok) {
+            showMessage("Opslaan mislukt.", false);
+            return;
+        }
+
+        showMessage("Spreker opgeslagen.", true);
+        e.target.reset();
+    });
+</script>
+</body>
+</html>

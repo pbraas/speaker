@@ -3,6 +3,7 @@ package nl.wereldfietser.sprekers2.speaker;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
+import jakarta.transaction.Transactional;
 import nl.wereldfietser.sprekers2.domain.Speaker;
 
 import java.util.List;
@@ -24,6 +25,7 @@ public class SpeakerRepository {
         return entityManager.find(Speaker.class, id);
     }
 
+    @Transactional
     public Speaker save(Speaker speaker) {
         if (speaker.getId() == null) {
             entityManager.persist(speaker);
