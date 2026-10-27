@@ -4,69 +4,355 @@
     <meta charset="UTF-8"/>
     <title>Sprekers - Aanmelding</title>
     <style>
-        body { font-family: Arial, sans-serif; margin: 24px; max-width: 860px; }
-        form { display: grid; gap: 10px; }
-        .row { display: grid; grid-template-columns: 180px 1fr; gap: 10px; align-items: center; }
-        input, select, textarea, button { padding: 8px; font-size: 14px; }
-        textarea { min-height: 90px; }
-        .actions { display: flex; gap: 10px; }
-        .msg { margin-top: 12px; padding: 8px; border-radius: 4px; }
-        .ok { background: #e8f9e8; }
-        .err { background: #ffe9e9; }
+        :root {
+            --wf-blue: #3889c7;
+            --wf-coral: #F05B51;
+            --bg: #f4f8fc;
+            --text: #1f2a37;
+            --muted: #556070;
+            --border: #d6e4f2;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: linear-gradient(150deg, #eef6fd 0%, #fdf4f3 100%);
+            color: var(--text);
+            padding: 28px 14px;
+        }
+
+        .page {
+            width: min(980px, 100%);
+            margin: 0 auto;
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(37, 81, 124, 0.12);
+            overflow: hidden;
+        }
+
+        .hero {
+            padding: 26px 28px 20px;
+            background: linear-gradient(120deg, rgba(56, 137, 199, 0.14), rgba(240, 91, 81, 0.12));
+            border-bottom: 1px solid var(--border);
+        }
+
+        .logo {
+            width: 280px;
+            max-width: 100%;
+            display: block;
+            margin-bottom: 14px;
+        }
+
+        .hero h1 {
+            margin: 0 0 8px;
+            color: var(--wf-blue);
+            font-size: 1.8rem;
+        }
+
+        .hero p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 0.98rem;
+        }
+
+        form {
+            padding: 22px 28px 28px;
+            display: grid;
+            gap: 18px;
+        }
+
+        .section-title {
+            margin: 0;
+            font-size: 1rem;
+            color: var(--wf-blue);
+            border-left: 4px solid var(--wf-coral);
+            padding-left: 10px;
+        }
+
+        .grid {
+            display: grid;
+            gap: 10px;
+        }
+
+        .row {
+            display: grid;
+            grid-template-columns: 190px 1fr;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .field-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .selected-country {
+            min-height: 20px;
+            font-size: 0.92rem;
+            color: var(--wf-blue);
+            font-weight: 600;
+            display: none;
+        }
+
+        .selected-country.visible {
+            display: block;
+        }
+
+        label {
+            font-weight: 600;
+            color: #334155;
+        }
+
+        input, select, textarea, button {
+            width: 100%;
+            font-size: 14px;
+            border-radius: 10px;
+            border: 1px solid #c7d8ea;
+            padding: 10px 12px;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+            font-family: inherit;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--wf-blue);
+            box-shadow: 0 0 0 3px rgba(56, 137, 199, 0.16);
+        }
+
+        textarea { min-height: 105px; resize: vertical; }
+
+        .row-button {
+            align-items: start;
+        }
+
+        .label-spacer {
+            display: block;
+            height: 1px;
+        }
+
+        .lookup-button {
+            width: auto;
+            background: #ffffff;
+            color: var(--wf-blue);
+            border: 1px solid var(--wf-blue);
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .lookup-button:hover {
+            background: rgba(56, 137, 199, 0.08);
+        }
+
+        .actions {
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .actions button {
+            width: auto;
+            min-width: 150px;
+            border: 0;
+            background: linear-gradient(120deg, var(--wf-blue), #2d73a8);
+            color: #ffffff;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .actions button:hover {
+            background: linear-gradient(120deg, #327fb8, #275f89);
+        }
+
+        .msg {
+            margin: 0 28px 24px;
+            padding: 11px 13px;
+            border-radius: 10px;
+            font-weight: 600;
+            display: none;
+        }
+
+        .msg.ok {
+            display: block;
+            color: #12482f;
+            background: #e8f9e8;
+            border: 1px solid #9fdfb4;
+        }
+
+        .msg.err {
+            display: block;
+            color: #701f1a;
+            background: #ffe9e9;
+            border: 1px solid #f4b7b3;
+        }
+
+        @media (max-width: 760px) {
+            .hero, form {
+                padding-left: 16px;
+                padding-right: 16px;
+            }
+
+            .row {
+                grid-template-columns: 1fr;
+            }
+
+            .actions {
+                justify-content: stretch;
+            }
+
+            .actions button {
+                width: 100%;
+            }
+
+            .msg {
+                margin-left: 16px;
+                margin-right: 16px;
+            }
+        }
     </style>
 </head>
 <body>
-<h1>Spreker aanmelden</h1>
+<div class="page">
+    <header class="hero">
+        <svg xmlns="http://www.w3.org/2000/svg" class="logo" viewBox="0 0 572.69 262.45" aria-label="Wereldfietser logo">
+            <defs><style>.cls-1{fill:#F05B51;}</style></defs>
+            <path d="M.32,81.89c1.41,18.61,7.16,41.23,20.86,70.19,13.7,28.95,75.4,114.21,105.18,110.25,29.78-3.96,12.46-57.77,8.71-83.25-3.76-25.48-2.93-36.14,4.97-37.2,7.9-1.06,7.13,17.26,9.55,33.79,2.42,16.52,11.18,36.58,15.49,41.56,8.01,9.24,17.62,19.4,42.15,15.9,24.53-3.49,44.72-23.82,38.88-71.9-5.84-48.08-.35-62.5,2.99-89.91,3.34-27.41,2.06-59.93,2.06-69.19C251.17-.01,249.75,0,249.1,0,227.33,0,213.08.01,211.45.41c-1.63.4-2.12.7-2.12,2.36,0,7.76.66,42.73-2.1,64.01-1.49,11.45-4.28,27.49-5.1,40-1.39,21.08-.11,38,1.09,48.74,1.92,17.11,4.1,33.57-3.91,35.17-8,1.6-11.52-31.73-13.57-48.75-2.05-17.01-7.87-52.01-52.35-45.67-41.68,5.94-47.24,38.98-47.69,45.59q-.45,6.61.09,13.65c.36,4.69,1.49,11.91,3.38,21.66,0,0-22.66-25.86-34.76-55.58-4.5-11.06-9.47-28.09-10.56-37.42-1.09-9.33-.24-21.63,0-25.31.1-1.59-.12-3.37-2.34-3.66-12.76-1.64-24.94-2.74-35.91-3.77-.33-.03-1.4-.22-1.86.36-2.01,2.52-4.66,13.72-3.42,30.08" class="cls-1"/>
+        </svg>
+        <h1>Spreker aanmelden</h1>
+        <p>Vul je gegevens hieronder in. Velden met * zijn verplicht.</p>
+    </header>
 
-<form id="speakerForm">
-    <div class="row"><label for="firstName">Voornaam*</label><input id="firstName" required/></div>
-    <div class="row"><label for="infix">Tussenvoegsel</label><input id="infix"/></div>
-    <div class="row"><label for="lastName">Achternaam*</label><input id="lastName" required/></div>
+    <form id="speakerForm">
+        <h2 class="section-title">Persoonsgegevens</h2>
+        <div class="grid">
+            <div class="row"><label for="firstName">Voornaam*</label><input id="firstName" required="required"/></div>
+            <div class="row"><label for="infix">Tussenvoegsel</label><input id="infix"/></div>
+            <div class="row"><label for="lastName">Achternaam*</label><input id="lastName" required="required"/></div>
+            <div class="row"><label for="birthDate">Geboortedatum</label><input id="birthDate" type="date"/></div>
+            <div class="row"><label for="gender">Geslacht</label>
+                <select id="gender">
+                    <option value="">-- kies --</option>
+                    <option value="FEMALE">Vrouw</option>
+                    <option value="MALE">Man</option>
+                    <option value="NON_BINARY">Non-binair</option>
+                    <option value="PREFER_NOT_TO_SAY">Zeg ik liever niet</option>
+                    <option value="OTHER">Anders</option>
+                </select>
+            </div>
+        </div>
 
-    <div class="row"><label for="postalCode">Postcode*</label><input id="postalCode" required placeholder="1234AB"/></div>
-    <div class="row"><label for="houseNumber">Huisnummer*</label><input id="houseNumber" required/></div>
-    <div class="row">
-        <label></label>
-        <button type="button" id="lookupBtn">Zoek adres op postcode</button>
-    </div>
+        <h2 class="section-title">Adres en contact</h2>
+        <div class="grid">
+            <div class="row"><label for="postalCode">Postcode*</label><input id="postalCode" required="required" placeholder="1234AB"/></div>
+            <div class="row"><label for="houseNumber">Huisnummer*</label><input id="houseNumber" required="required"/></div>
+            <div class="row row-button">
+                <span class="label-spacer"></span>
+                <button type="button" id="lookupBtn" class="lookup-button">Zoek adres op postcode</button>
+            </div>
+            <div class="row"><label for="address">Adres</label><input id="address"/></div>
+            <div class="row"><label for="city">Plaats</label><input id="city"/></div>
+            <div class="row"><label for="country">Landen waar je hebt gefietst (houd de ctrl-knop ingedrukt om meer landen te selecteren)*</label>
+                <div class="field-stack">
+                    <select id="country" required="required" multiple="multiple" size="10"></select>
+                    <div id="selectedCountryDisplay" class="selected-country" aria-live="polite"></div>
+                </div>
+            </div>
+            <div class="row"><label for="emailAddress">E-mail*</label><input id="emailAddress" type="email" required="required"/></div>
+            <div class="row"><label for="phoneNumber">Telefoon</label><input id="phoneNumber"/></div>
+        </div>
 
-    <div class="row"><label for="address">Adres</label><input id="address"/></div>
-    <div class="row"><label for="city">Plaats</label><input id="city"/></div>
+        <h2 class="section-title">Sprekersinformatie</h2>
+        <div class="grid">
+            <div class="row"><label for="presentationTopics">Onderwerp(en) presentatie</label><textarea id="presentationTopics"></textarea></div>
+            <div class="row"><label for="cyclingRouteYear">In geval van een fietsreis: welk jaar heb je de route gefietst?</label><input id="cyclingRouteYear" type="number" min="1900" max="2100" step="1" placeholder="2024"/></div>
+            <div class="row"><label for="previousPresentationCount">Hoe vaak heb je eerder over dit/deze onderwerp(en) gepresenteerd?</label><input id="previousPresentationCount" type="number" min="0" step="1" placeholder="0"/></div>
+            <div id="previousPresentationOccasionRow" class="row" style="display: none;"><label for="previousPresentationOccasion">Bij welke gelegenheid was dit? (bv fietsevenement, fiets- en wandelbeurs, radio, tv, podcast, magazine etc.)</label><textarea id="previousPresentationOccasion"></textarea></div>
+            <div class="row"><label for="socialLinks">Ben je actief op (social) media kanalen m.b.t. fietsreizen? Zo ja, zou je de link per kanaal willen toevoegen?</label><textarea id="socialLinks"></textarea></div>
+            <div class="row"><label for="recentTravels">Reizen laatste 3 jaar</label><textarea id="recentTravels"></textarea></div>
+            <div class="row"><label for="speakerNote">Opmerking spreker</label><textarea id="speakerNote"></textarea></div>
+        </div>
 
-    <div class="row"><label for="emailAddress">E-mail*</label><input id="emailAddress" type="email" required/></div>
-    <div class="row"><label for="phoneNumber">Telefoon</label><input id="phoneNumber"/></div>
-    <div class="row"><label for="birthDate">Geboortedatum</label><input id="birthDate" type="date"/></div>
-    <div class="row"><label for="gender">Geslacht</label>
-        <select id="gender">
-            <option value="">-- kies --</option>
-            <option value="FEMALE">Vrouw</option>
-            <option value="MALE">Man</option>
-            <option value="NON_BINARY">Non-binair</option>
-            <option value="PREFER_NOT_TO_SAY">Zeg ik liever niet</option>
-            <option value="OTHER">Anders</option>
-        </select>
-    </div>
-    <div class="row"><label for="socialLinks">Socials</label><textarea id="socialLinks"></textarea></div>
-    <div class="row"><label for="recentTravels">Reizen laatste 3 jaar</label><textarea id="recentTravels"></textarea></div>
-    <div class="row"><label for="speakerNote">Opmerking spreker</label><textarea id="speakerNote"></textarea></div>
+        <div class="actions">
+            <button type="submit">Opslaan</button>
+        </div>
+    </form>
 
-    <div class="actions">
-        <button type="submit">Opslaan</button>
-    </div>
-</form>
+    <div id="message" class="msg" aria-live="polite"></div>
+</div>
 
-<div id="message"></div>
-
-<script>
-    const appContext = "/" + window.location.pathname.split("/")[1];
+<script type="text/javascript">
+//<![CDATA[
+    const appContext = window.location.pathname.replace(/\/[^/]*$/, "");
     const apiBase = window.location.origin + appContext + "/api";
 
+    const countryOptions = [
+        "Afghanistan", "Albanië", "Algerije", "Andorra", "Angola", "Antigua en Barbuda", "Argentinië", "Armenië", "Australië", "Oostenrijk", "Azerbeidzjan",
+        "Bahama's", "Bahrein", "Bangladesh", "Barbados", "Wit-Rusland", "België", "Belize", "Benin", "Bhutan", "Bolivia", "Bosnië en Herzegovina", "Botswana", "Brazilië", "Brunei", "Bulgarije",
+        "Burkina Faso", "Burundi", "Cabo Verde", "Cambodja", "Kameroen", "Canada", "Centraal-Afrikaanse Republiek", "Tsjaad", "Chili", "China", "Colombia", "Comoren", "Democratische Republiek Congo", "Republiek Congo",
+        "Costa Rica", "Ivoorkust", "Kroatië", "Cuba", "Cyprus", "Tsjechië", "Denemarken", "Djibouti", "Dominica", "Dominicaanse Republiek", "Ecuador", "Egypte", "El Salvador", "Equatoriaal-Guinea", "Eritrea", "Estland",
+        "Eswatini", "Ethiopië", "Fiji", "Finland", "Frankrijk", "Gabon", "Gambia", "Georgië", "Duitsland", "Ghana", "Griekenland", "Grenada", "Guatemala", "Guinee", "Guinee-Bissau", "Guyana", "Haïti",
+        "Honduras", "Hongarije", "IJsland", "India", "Indonesië", "Iran", "Irak", "Ierland", "Israël", "Italië", "Jamaica", "Japan", "Jordanië", "Kazachstan", "Kenia", "Kiribati", "Kosovo", "Koeweit",
+        "Kirgizië", "Laos", "Letland", "Libanon", "Lesotho", "Liberia", "Libië", "Liechtenstein", "Litouwen", "Luxemburg", "Madagaskar", "Malawi", "Maleisië", "Maldiven", "Mali", "Malta", "Marshalleilanden",
+        "Mauritanië", "Mauritius", "Mexico", "Micronesië", "Moldavië", "Monaco", "Mongolië", "Montenegro", "Marokko", "Mozambique", "Myanmar", "Namibië", "Nauru", "Nepal", "Nederland", "Nieuw-Zeeland", "Nicaragua",
+        "Niger", "Nigeria", "Noord-Korea", "Noord-Macedonië", "Noorwegen", "Oman", "Pakistan", "Palau", "Palestina", "Panama", "Papoea-Nieuw-Guinea", "Paraguay", "Peru", "Filipijnen", "Polen", "Portugal",
+        "Qatar", "Roemenië", "Rusland", "Rwanda", "Saint Kitts en Nevis", "Saint Lucia", "Saint Vincent en de Grenadines", "Samoa", "San Marino", "Sao Tomé en Principe", "Saoedi-Arabië", "Senegal", "Servië",
+        "Seychellen", "Sierra Leone", "Singapore", "Slowakije", "Slovenië", "Salomonseilanden", "Somalië", "Zuid-Afrika", "Zuid-Korea", "Zuid-Soedan", "Spanje", "Sri Lanka", "Soedan", "Suriname", "Zweden", "Zwitserland",
+        "Syrië", "Taiwan", "Tadzjikistan", "Tanzania", "Thailand", "Oost-Timor", "Togo", "Tonga", "Trinidad en Tobago", "Tunesië", "Turkije", "Turkmenistan", "Tuvalu", "Uganda", "Oekraïne", "Verenigde Arabische Emiraten",
+        "Verenigd Koninkrijk", "Verenigde Staten", "Uruguay", "Oezbekistan", "Vanuatu", "Venezuela", "Vietnam", "Jemen", "Zambia", "Zimbabwe", "Vaticaanstad"
+    ];
+    const sortedCountryOptions = [...countryOptions].sort((a, b) => a.localeCompare(b, "nl"));
+
     const messageEl = document.getElementById("message");
+
+    function populateCountryOptions() {
+        const countrySelect = document.getElementById("country");
+        countrySelect.innerHTML = '<option value="">-- kies --</option>' + sortedCountryOptions
+            .map((country) => '<option value="' + country + '">' + country + '</option>')
+            .join('');
+        countrySelect.addEventListener("change", updateSelectedCountryDisplay);
+        updateSelectedCountryDisplay();
+    }
+
+    function updateSelectedCountryDisplay() {
+        const countrySelect = document.getElementById("country");
+        const selectedCountry = document.getElementById("selectedCountryDisplay");
+        const values = Array.from(countrySelect.selectedOptions).map((option) => option.value);
+
+        if (values.length === 0) {
+            selectedCountry.textContent = "";
+            selectedCountry.classList.remove("visible");
+            return;
+        }
+
+        selectedCountry.textContent = "Gekozen landen: " + values.join(", ");
+        selectedCountry.classList.add("visible");
+    }
 
     function showMessage(text, ok) {
         messageEl.className = "msg " + (ok ? "ok" : "err");
         messageEl.textContent = text;
     }
+
+    function togglePreviousPresentationOccasion() {
+        const countInput = document.getElementById("previousPresentationCount");
+        const row = document.getElementById("previousPresentationOccasionRow");
+        const rawValue = countInput.value.trim();
+        const count = rawValue === "" ? Number.NaN : Number.parseInt(rawValue, 10);
+        const isVisible = Number.isInteger(count) && count > 0;
+        row.style.display = isVisible ? "grid" : "none";
+        const occasionInput = document.getElementById("previousPresentationOccasion");
+        if (!isVisible) {
+            occasionInput.value = "";
+        }
+    }
+
+    populateCountryOptions();
+    togglePreviousPresentationOccasion();
+    const previousPresentationCountInput = document.getElementById("previousPresentationCount");
+    previousPresentationCountInput.addEventListener("input", togglePreviousPresentationOccasion);
+    previousPresentationCountInput.addEventListener("change", togglePreviousPresentationOccasion);
 
     document.getElementById("lookupBtn").addEventListener("click", async () => {
         const postalCode = document.getElementById("postalCode").value.trim();
@@ -77,9 +363,22 @@
             return;
         }
 
-        const res = await fetch(`${apiBase}/postcode/lookup?postcode=${encodeURIComponent(postalCode)}&houseNumber=${encodeURIComponent(houseNumber)}`);
+        const res = await fetch(
+            apiBase + "/postcode/lookup?postcode=" + encodeURIComponent(postalCode)
+            + "&houseNumber=" + encodeURIComponent(houseNumber)
+        );
+
         if (!res.ok) {
-            showMessage("Adres lookup mislukt.", false);
+            let errorMessage = "Adres lookup mislukt.";
+            try {
+                const errorBody = await res.json();
+                if (errorBody && typeof errorBody.error === "string" && errorBody.error.trim() !== "") {
+                    errorMessage = errorMessage + " " + errorBody.error;
+                }
+            } catch (error) {
+                // Keep fallback message when response has no JSON body.
+            }
+            showMessage(errorMessage, false);
             return;
         }
 
@@ -95,7 +394,7 @@
         const nr = doc.huisnummer || houseNumber;
         const plaats = doc.woonplaatsnaam || "";
 
-        document.getElementById("address").value = `${straat} ${nr}`.trim();
+        document.getElementById("address").value = (straat + " " + nr).trim();
         document.getElementById("city").value = plaats;
         showMessage("Adres gevonden.", true);
     });
@@ -103,6 +402,9 @@
     document.getElementById("speakerForm").addEventListener("submit", async (e) => {
         e.preventDefault();
 
+        const cyclingRouteYearValue = document.getElementById("cyclingRouteYear").value;
+        const previousPresentationCountValue = document.getElementById("previousPresentationCount").value;
+        const previousPresentationOccasionValue = document.getElementById("previousPresentationOccasion").value;
         const payload = {
             approved: false,
             firstName: document.getElementById("firstName").value.trim(),
@@ -111,30 +413,48 @@
             address: document.getElementById("address").value.trim() || null,
             postalCode: document.getElementById("postalCode").value.trim() || null,
             city: document.getElementById("city").value.trim() || null,
+            country: Array.from(document.getElementById("country").selectedOptions).map((option) => option.value).join(", ") || null,
             emailAddress: document.getElementById("emailAddress").value.trim(),
             phoneNumber: document.getElementById("phoneNumber").value.trim() || null,
             birthDate: document.getElementById("birthDate").value || null,
             gender: document.getElementById("gender").value || null,
+            presentationTopics: document.getElementById("presentationTopics").value.trim() || null,
+            cyclingRouteYear: cyclingRouteYearValue ? Number(cyclingRouteYearValue) : null,
+            previousPresentationCount: previousPresentationCountValue ? Number(previousPresentationCountValue) : null,
+            previousPresentationOccasion: Number(previousPresentationCountValue) > 0 ? (previousPresentationOccasionValue.trim() || null) : null,
             socialLinks: document.getElementById("socialLinks").value.trim() || null,
             recentTravels: document.getElementById("recentTravels").value.trim() || null,
             speakerNote: document.getElementById("speakerNote").value.trim() || null,
             adminNote: null
         };
 
-        const res = await fetch(`${apiBase}/speakers`, {
+        const res = await fetch(apiBase + "/speakers", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(payload)
         });
 
         if (!res.ok) {
-            showMessage("Opslaan mislukt.", false);
+            let errorMessage = "Opslaan mislukt.";
+            try {
+                const errorBody = await res.json();
+                if (errorBody && typeof errorBody.message === "string" && errorBody.message.trim() !== "") {
+                    errorMessage = errorBody.message;
+                }
+            } catch (error) {
+                // Keep fallback message when response has no JSON body.
+            }
+            if (res.status === 409) {
+                showMessage("Dit e-mailadres bestaat al en mag niet dubbel zijn.", false);
+                return;
+            }
+            showMessage(errorMessage, false);
             return;
         }
 
-        showMessage("Spreker opgeslagen.", true);
-        e.target.reset();
+        window.location.href = appContext + "/bedankt.xhtml";
     });
+//]]>
 </script>
 </body>
 </html>

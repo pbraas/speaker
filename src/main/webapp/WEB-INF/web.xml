@@ -3,6 +3,31 @@
          xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-app_6_0.xsd"
          version="6.0">
 
+    <context-param>
+        <param-name>microsoft.clientId</param-name>
+        <param-value>9fbc584f-e126-4407-91b3-f80900598d48</param-value>
+    </context-param>
+    <context-param>
+        <param-name>microsoft.tenantId</param-name>
+        <param-value>9cf60885-6499-4ac2-b25f-975cd96e5321</param-value>
+    </context-param>
+    <context-param>
+        <param-name>microsoft.allowedEmails</param-name>
+        <param-value>beheer@wereldfietser.nl, evenementen@wereldfietser.nl,
+            projectleiderwff@wereldfietser.nl, hugo@wereldfietser.nl
+        </param-value>
+    </context-param>
+    <context-param>
+        <param-name>microsoft.allowedDomains</param-name>
+        <param-value>wereldfietser.nl</param-value>
+    </context-param>
+    <context-param>
+        <param-name>microsoft.redirectUri</param-name>
+        <param-value>https://sprekers.wereldfietser.nl/admin/login/microsoft/callback</param-value>
+    </context-param>
+
+
+
     <servlet>
         <servlet-name>Faces Servlet</servlet-name>
         <servlet-class>jakarta.faces.webapp.FacesServlet</servlet-class>

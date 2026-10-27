@@ -55,6 +55,9 @@ public class Speaker {
     @Column(name = "city", length = 120)
     private String city;
 
+    @Column(name = "country", length = 500)
+    private String country;
+
     @Column(name = "email_address", nullable = false, length = 190)
     private String emailAddress;
 
@@ -73,6 +76,24 @@ public class Speaker {
 
     @Column(name = "recent_travels", columnDefinition = "TEXT")
     private String recentTravels;
+
+    @Column(name = "presentation_topics", columnDefinition = "TEXT")
+    private String presentationTopics;
+
+    @Column(name = "cycling_route_year")
+    private Integer cyclingRouteYear;
+
+    @Column(name = "previous_presentation_count")
+    private Integer previousPresentationCount;
+
+    @Column(name = "previous_presentation_occasion", columnDefinition = "TEXT")
+    private String previousPresentationOccasion;
+
+    @Column(name = "info_received", nullable = false)
+    private boolean infoReceived;
+
+    @Column(name = "photos_received", nullable = false)
+    private boolean photosReceived;
 
     @Column(name = "speaker_note", columnDefinition = "TEXT")
     private String speakerNote;

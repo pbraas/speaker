@@ -28,9 +28,37 @@ public final class SchemaInitializer {
             for (String sql : statements) {
                 statement.execute(sql);
             }
+            applySpeakerMigrations(connection);
         } catch (SQLException exception) {
             throw new IllegalStateException("Kon de sprekersdatabase niet initialiseren.", exception);
         }
+    }
+
+    private void applySpeakerMigrations(Connection connection) throws SQLException {
+        List<String> migrationStatements = List.of(
+                "ALTER TABLE speakers ADD COLUMN country VARCHAR(500) NULL",
+                "ALTER TABLE speakers ADD COLUMN presentation_topics TEXT NULL",
+                "ALTER TABLE speakers ADD COLUMN cycling_route_year INT NULL",
+                "ALTER TABLE speakers ADD COLUMN previous_presentation_count INT NULL",
+                "ALTER TABLE speakers ADD COLUMN previous_presentation_occasion TEXT NULL",
+                "ALTER TABLE speakers ADD COLUMN info_received BOOLEAN NOT NULL DEFAULT FALSE",
+                "ALTER TABLE speakers ADD COLUMN photos_received BOOLEAN NOT NULL DEFAULT FALSE"
+        );
+
+        for (String sql : migrationStatements) {
+            try (Statement statement = connection.createStatement()) {
+                statement.execute(sql);
+            } catch (SQLException exception) {
+                if (!isDuplicateColumnError(exception)) {
+                    throw exception;
+                }
+            }
+        }
+    }
+
+    private boolean isDuplicateColumnError(SQLException exception) {
+        return exception.getErrorCode() == 1060 || exception.getMessage() != null
+                && exception.getMessage().toLowerCase().contains("duplicate column");
     }
 
     static List<String> parseStatements(String script) {

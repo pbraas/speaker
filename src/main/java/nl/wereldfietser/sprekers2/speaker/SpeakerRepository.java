@@ -2,6 +2,7 @@ package nl.wereldfietser.sprekers2.speaker;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.NoResultException;
 import jakarta.persistence.PersistenceContext;
 import jakarta.transaction.Transactional;
 import nl.wereldfietser.sprekers2.domain.Speaker;
@@ -23,6 +24,22 @@ public class SpeakerRepository {
 
     public Speaker findById(Long id) {
         return entityManager.find(Speaker.class, id);
+    }
+
+    public Speaker findByEmailAddress(String emailAddress) {
+        if (emailAddress == null || emailAddress.isBlank()) {
+            return null;
+        }
+        try {
+            return entityManager.createQuery(
+                            "SELECT s FROM Speaker s WHERE LOWER(s.emailAddress) = :emailAddress",
+                            Speaker.class
+                    )
+                    .setParameter("emailAddress", emailAddress.trim().toLowerCase())
+                    .getSingleResult();
+        } catch (NoResultException exception) {
+            return null;
+        }
     }
 
     @Transactional
