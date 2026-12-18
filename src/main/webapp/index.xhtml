@@ -13,7 +13,9 @@
             --border: #d6e4f2;
         }
 
-        * { box-sizing: border-box; }
+        * {
+            box-sizing: border-box;
+        }
 
         body {
             margin: 0;
@@ -102,6 +104,35 @@
             display: block;
         }
 
+        .selected-country div {
+            padding: 1px 0;
+        }
+
+        .topic-row {
+            display: grid;
+            grid-template-columns: 1fr 120px;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .social-row {
+            display: grid;
+            grid-template-columns: 110px 1fr;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .add-button {
+            width: auto;
+            align-self: flex-start;
+            background: #ffffff;
+            color: var(--wf-blue);
+            border: 1px solid var(--wf-blue);
+            font-weight: 600;
+            cursor: pointer;
+        }
+
         label {
             font-weight: 600;
             color: #334155;
@@ -123,7 +154,10 @@
             box-shadow: 0 0 0 3px rgba(56, 137, 199, 0.16);
         }
 
-        textarea { min-height: 105px; resize: vertical; }
+        textarea {
+            min-height: 105px;
+            resize: vertical;
+        }
 
         .row-button {
             align-items: start;
@@ -188,6 +222,12 @@
             border: 1px solid #f4b7b3;
         }
 
+        input.validation-error,
+        input.validation-error:focus {
+            border-color: #dc2626;
+            box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.16);
+        }
+
         @media (max-width: 760px) {
             .hero, form {
                 padding-left: 16px;
@@ -216,11 +256,17 @@
 <body>
 <div class="page">
     <header class="hero">
-        <svg xmlns="http://www.w3.org/2000/svg" class="logo" viewBox="0 0 572.69 262.45" aria-label="Wereldfietser logo">
-            <defs><style>.cls-1{fill:#F05B51;}</style></defs>
-            <path d="M.32,81.89c1.41,18.61,7.16,41.23,20.86,70.19,13.7,28.95,75.4,114.21,105.18,110.25,29.78-3.96,12.46-57.77,8.71-83.25-3.76-25.48-2.93-36.14,4.97-37.2,7.9-1.06,7.13,17.26,9.55,33.79,2.42,16.52,11.18,36.58,15.49,41.56,8.01,9.24,17.62,19.4,42.15,15.9,24.53-3.49,44.72-23.82,38.88-71.9-5.84-48.08-.35-62.5,2.99-89.91,3.34-27.41,2.06-59.93,2.06-69.19C251.17-.01,249.75,0,249.1,0,227.33,0,213.08.01,211.45.41c-1.63.4-2.12.7-2.12,2.36,0,7.76.66,42.73-2.1,64.01-1.49,11.45-4.28,27.49-5.1,40-1.39,21.08-.11,38,1.09,48.74,1.92,17.11,4.1,33.57-3.91,35.17-8,1.6-11.52-31.73-13.57-48.75-2.05-17.01-7.87-52.01-52.35-45.67-41.68,5.94-47.24,38.98-47.69,45.59q-.45,6.61.09,13.65c.36,4.69,1.49,11.91,3.38,21.66,0,0-22.66-25.86-34.76-55.58-4.5-11.06-9.47-28.09-10.56-37.42-1.09-9.33-.24-21.63,0-25.31.1-1.59-.12-3.37-2.34-3.66-12.76-1.64-24.94-2.74-35.91-3.77-.33-.03-1.4-.22-1.86.36-2.01,2.52-4.66,13.72-3.42,30.08" class="cls-1"/>
+        <svg xmlns="http://www.w3.org/2000/svg" class="logo" viewBox="0 0 572.69 262.45"
+             aria-label="Wereldfietser logo">
+            <defs>
+                <style>.cls-1 {
+                    fill: #F05B51;
+                }</style>
+            </defs>
+            <path d="M.32,81.89c1.41,18.61,7.16,41.23,20.86,70.19,13.7,28.95,75.4,114.21,105.18,110.25,29.78-3.96,12.46-57.77,8.71-83.25-3.76-25.48-2.93-36.14,4.97-37.2,7.9-1.06,7.13,17.26,9.55,33.79,2.42,16.52,11.18,36.58,15.49,41.56,8.01,9.24,17.62,19.4,42.15,15.9,24.53-3.49,44.72-23.82,38.88-71.9-5.84-48.08-.35-62.5,2.99-89.91,3.34-27.41,2.06-59.93,2.06-69.19C251.17-.01,249.75,0,249.1,0,227.33,0,213.08.01,211.45.41c-1.63.4-2.12.7-2.12,2.36,0,7.76.66,42.73-2.1,64.01-1.49,11.45-4.28,27.49-5.1,40-1.39,21.08-.11,38,1.09,48.74,1.92,17.11,4.1,33.57-3.91,35.17-8,1.6-11.52-31.73-13.57-48.75-2.05-17.01-7.87-52.01-52.35-45.67-41.68,5.94-47.24,38.98-47.69,45.59q-.45,6.61.09,13.65c.36,4.69,1.49,11.91,3.38,21.66,0,0-22.66-25.86-34.76-55.58-4.5-11.06-9.47-28.09-10.56-37.42-1.09-9.33-.24-21.63,0-25.31.1-1.59-.12-3.37-2.34-3.66-12.76-1.64-24.94-2.74-35.91-3.77-.33-.03-1.4-.22-1.86.36-2.01,2.52-4.66,13.72-3.42,30.08"
+                  class="cls-1"/>
         </svg>
-        <h1>Spreker aanmelden</h1>
+        <h1>Aanmeld, wijziging of verwijdering sprekersgegevens</h1>
         <p>Vul je gegevens hieronder in. Velden met * zijn verplicht.</p>
     </header>
 
@@ -245,33 +291,70 @@
 
         <h2 class="section-title">Adres en contact</h2>
         <div class="grid">
-            <div class="row"><label for="postalCode">Postcode*</label><input id="postalCode" required="required" placeholder="1234AB"/></div>
-            <div class="row"><label for="houseNumber">Huisnummer*</label><input id="houseNumber" required="required"/></div>
+            <div class="row"><label for="postalCode">Postcode*</label><input id="postalCode" required="required"
+                                                                             placeholder="1234AB"/></div>
+            <div class="row"><label for="houseNumber">Huisnummer*</label><input id="houseNumber" required="required"/>
+            </div>
             <div class="row row-button">
                 <span class="label-spacer"></span>
                 <button type="button" id="lookupBtn" class="lookup-button">Zoek adres op postcode</button>
             </div>
             <div class="row"><label for="address">Adres</label><input id="address"/></div>
             <div class="row"><label for="city">Plaats</label><input id="city"/></div>
-            <div class="row"><label for="country">Landen waar je hebt gefietst (houd de ctrl-knop ingedrukt om meer landen te selecteren)*</label>
+            <div class="row"><label
+                    for="country">Landen waar je hebt gefietst (houdt de ctrl-knop ingedrukt om meer landen te selecteren; Mac: gebruik de Option knop + selectie)*</label>
                 <div class="field-stack">
                     <select id="country" required="required" multiple="multiple" size="10"></select>
                     <div id="selectedCountryDisplay" class="selected-country" aria-live="polite"></div>
                 </div>
             </div>
-            <div class="row"><label for="emailAddress">E-mail*</label><input id="emailAddress" type="email" required="required"/></div>
+            <div class="row"><label for="emailAddress">E-mail*</label><input id="emailAddress" type="email"
+                                                                             required="required"/></div>
             <div class="row"><label for="phoneNumber">Telefoon</label><input id="phoneNumber"/></div>
         </div>
 
         <h2 class="section-title">Sprekersinformatie</h2>
         <div class="grid">
-            <div class="row"><label for="presentationTopics">Onderwerp(en) presentatie</label><textarea id="presentationTopics"></textarea></div>
-            <div class="row"><label for="cyclingRouteYear">In geval van een fietsreis: welk jaar heb je de route gefietst?</label><input id="cyclingRouteYear" type="number" min="1900" max="2100" step="1" placeholder="2024"/></div>
-            <div class="row"><label for="previousPresentationCount">Hoe vaak heb je eerder over dit/deze onderwerp(en) gepresenteerd?</label><input id="previousPresentationCount" type="number" min="0" step="1" placeholder="0"/></div>
-            <div id="previousPresentationOccasionRow" class="row" style="display: none;"><label for="previousPresentationOccasion">Bij welke gelegenheid was dit? (bv fietsevenement, fiets- en wandelbeurs, radio, tv, podcast, magazine etc.)</label><textarea id="previousPresentationOccasion"></textarea></div>
-            <div class="row"><label for="socialLinks">Ben je actief op (social) media kanalen m.b.t. fietsreizen? Zo ja, zou je de link per kanaal willen toevoegen?</label><textarea id="socialLinks"></textarea></div>
-            <div class="row"><label for="recentTravels">Reizen laatste 3 jaar</label><textarea id="recentTravels"></textarea></div>
-            <div class="row"><label for="speakerNote">Opmerking spreker</label><textarea id="speakerNote"></textarea></div>
+            <div class="row"><label>Onderwerp presentatie en jaartal (bij een fietsreis: jaar van de reis)</label>
+                <div class="field-stack">
+                    <div id="topicRows"></div>
+                    <button type="button" id="addTopicBtn" class="add-button">Voeg extra onderwerp toe</button>
+                </div>
+            </div>
+            <div class="row"><label
+                    for="previousPresentationCount">Hoe vaak heb je eerder over dit/deze onderwerp(en) gepresenteerd?</label><input
+                    id="previousPresentationCount" type="number" min="0" step="1" placeholder="0"/></div>
+            <div id="previousPresentationOccasionRow" class="row" style="display: none;"><label
+                    for="previousPresentationOccasion">Bij welke gelegenheid was dit? (bv fietsevenement, fiets- en wandelbeurs, radio, tv, podcast, magazine etc.)</label><textarea
+                    id="previousPresentationOccasion"></textarea></div>
+            <div class="row">
+                <label>Ben je actief op (social) media kanalen m.b.t. fietsreizen? Zo ja, voeg de link of url per kanaal toe.</label>
+                <div id="socialRows">
+                    <div class="social-row"><label for="social-Polarsteps">Polarsteps</label><input
+                            id="social-Polarsteps" data-channel="Polarsteps" placeholder="https://"/></div>
+                    <div class="social-row"><label for="social-Instagram">Instagram</label><input id="social-Instagram"
+                                                                                                  data-channel="Instagram"
+                                                                                                  placeholder="https://"/>
+                    </div>
+                    <div class="social-row"><label for="social-Facebook">Facebook</label><input id="social-Facebook"
+                                                                                                data-channel="Facebook"
+                                                                                                placeholder="https://"/>
+                    </div>
+                    <div class="social-row"><label for="social-YouTube">YouTube</label><input id="social-YouTube"
+                                                                                              data-channel="YouTube"
+                                                                                              placeholder="https://"/>
+                    </div>
+                    <div class="social-row"><label for="social-Overig">Overig</label><input id="social-Overig"
+                                                                                            data-channel="Overig"
+                                                                                            placeholder="https://"/>
+                    </div>
+                </div>
+            </div>
+            <div class="row"><label
+                    for="photo">Foto uploaden (optioneel, kan ook later; JPG, PNG of WebP, max 5 MB)</label><input
+                    id="photo" type="file" accept="image/jpeg,image/png,image/webp"/></div>
+            <div class="row"><label for="speakerNote">Opmerking spreker</label><textarea id="speakerNote"></textarea>
+            </div>
         </div>
 
         <div class="actions">
@@ -283,7 +366,7 @@
 </div>
 
 <script type="text/javascript">
-//<![CDATA[
+    //<![CDATA[
     const appContext = window.location.pathname.replace(/\/[^/]*$/, "");
     const apiBase = window.location.origin + appContext + "/api";
 
@@ -305,6 +388,21 @@
     const sortedCountryOptions = [...countryOptions].sort((a, b) => a.localeCompare(b, "nl"));
 
     const messageEl = document.getElementById("message");
+    const emailInput = document.getElementById("emailAddress");
+
+    emailInput.addEventListener("invalid", () => {
+        emailInput.classList.add("validation-error");
+        emailInput.setCustomValidity(
+            emailInput.validity.valueMissing
+                ? "Vul een e-mailadres in."
+                : "Vul een geldig e-mailadres in."
+        );
+    });
+
+    emailInput.addEventListener("input", () => {
+        emailInput.setCustomValidity("");
+        emailInput.classList.remove("validation-error");
+    });
 
     function populateCountryOptions() {
         const countrySelect = document.getElementById("country");
@@ -326,7 +424,15 @@
             return;
         }
 
-        selectedCountry.textContent = "Gekozen landen: " + values.join(", ");
+        selectedCountry.innerHTML = "";
+        const heading = document.createElement("div");
+        heading.textContent = "Gekozen landen:";
+        selectedCountry.appendChild(heading);
+        values.forEach((value) => {
+            const item = document.createElement("div");
+            item.textContent = value;
+            selectedCountry.appendChild(item);
+        });
         selectedCountry.classList.add("visible");
     }
 
@@ -347,6 +453,27 @@
             occasionInput.value = "";
         }
     }
+
+    function addTopicRow() {
+        const row = document.createElement("div");
+        row.className = "topic-row";
+        const topic = document.createElement("input");
+        topic.className = "topic-input";
+        topic.placeholder = "Onderwerp presentatie";
+        const year = document.createElement("input");
+        year.className = "year-input";
+        year.type = "number";
+        year.min = "1900";
+        year.max = "2100";
+        year.step = "1";
+        year.placeholder = "Jaartal";
+        row.appendChild(topic);
+        row.appendChild(year);
+        document.getElementById("topicRows").appendChild(row);
+    }
+
+    addTopicRow();
+    document.getElementById("addTopicBtn").addEventListener("click", addTopicRow);
 
     populateCountryOptions();
     togglePreviousPresentationOccasion();
@@ -402,7 +529,27 @@
     document.getElementById("speakerForm").addEventListener("submit", async (e) => {
         e.preventDefault();
 
-        const cyclingRouteYearValue = document.getElementById("cyclingRouteYear").value;
+        const topicEntries = Array.from(document.querySelectorAll("#topicRows .topic-row"))
+            .map((row) => ({
+                topic: row.querySelector(".topic-input").value.trim(),
+                year: row.querySelector(".year-input").value
+            }))
+            .filter((entry) => entry.topic !== "" || entry.year !== "");
+        const presentationTopicsValue = topicEntries
+            .map((entry) => entry.topic + (entry.year ? " (" + entry.year + ")" : ""))
+            .join("\n");
+        const firstYearEntry = topicEntries.find((entry) => entry.year !== "");
+        const cyclingRouteYearValue = firstYearEntry ? firstYearEntry.year : "";
+        const socialLinksValue = Array.from(document.querySelectorAll("#socialRows input"))
+            .filter((input) => input.value.trim() !== "")
+            .map((input) => input.dataset.channel + ": " + input.value.trim())
+            .join("\n");
+        const photoFile = document.getElementById("photo").files[0];
+        if (photoFile && (photoFile.size > 5 * 1024 * 1024
+            || !["image/jpeg", "image/png", "image/webp"].includes(photoFile.type))) {
+            showMessage("De foto moet een JPG, PNG of WebP zijn van maximaal 5 MB.", false);
+            return;
+        }
         const previousPresentationCountValue = document.getElementById("previousPresentationCount").value;
         const previousPresentationOccasionValue = document.getElementById("previousPresentationOccasion").value;
         const payload = {
@@ -418,19 +565,19 @@
             phoneNumber: document.getElementById("phoneNumber").value.trim() || null,
             birthDate: document.getElementById("birthDate").value || null,
             gender: document.getElementById("gender").value || null,
-            presentationTopics: document.getElementById("presentationTopics").value.trim() || null,
+            presentationTopics: presentationTopicsValue || null,
             cyclingRouteYear: cyclingRouteYearValue ? Number(cyclingRouteYearValue) : null,
             previousPresentationCount: previousPresentationCountValue ? Number(previousPresentationCountValue) : null,
             previousPresentationOccasion: Number(previousPresentationCountValue) > 0 ? (previousPresentationOccasionValue.trim() || null) : null,
-            socialLinks: document.getElementById("socialLinks").value.trim() || null,
-            recentTravels: document.getElementById("recentTravels").value.trim() || null,
+            socialLinks: socialLinksValue || null,
+            recentTravels: null,
             speakerNote: document.getElementById("speakerNote").value.trim() || null,
             adminNote: null
         };
 
         const res = await fetch(apiBase + "/speakers", {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: {"Content-Type": "application/json"},
             body: JSON.stringify(payload)
         });
 
@@ -445,16 +592,32 @@
                 // Keep fallback message when response has no JSON body.
             }
             if (res.status === 409) {
-                showMessage("Dit e-mailadres bestaat al en mag niet dubbel zijn.", false);
+                emailInput.classList.add("validation-error");
+                messageEl.className = "msg err";
+                messageEl.textContent = "Dit e-mailadres bestaat al en mag niet dubbel zijn. ";
+                const loginLink = document.createElement("a");
                 return;
             }
             showMessage(errorMessage, false);
             return;
         }
 
+        if (photoFile) {
+            try {
+                const saved = await res.json();
+                await fetch(apiBase + "/speakers/" + encodeURIComponent(saved.id) + "/photo", {
+                    method: "POST",
+                    headers: {"Content-Type": photoFile.type},
+                    body: photoFile
+                });
+            } catch (error) {
+                // The photo is optional and can be sent later.
+            }
+        }
+
         window.location.href = appContext + "/bedankt.xhtml";
     });
-//]]>
+    //]]>
 </script>
 </body>
 </html>

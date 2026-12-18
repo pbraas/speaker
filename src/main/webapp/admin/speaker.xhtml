@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="nl"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:pt="jakarta.faces.passthrough">
+<h:head>
+    <meta charset="UTF-8" />
+    <title>Spreker bewerken</title>
+
+    <style>
+        :root {
+            --bg: #f4f7fb;
+            --panel: #ffffff;
+            --panel-alt: #f8fbff;
+            --stroke: #dfeaf6;
+            --primary: #1d4ed8;
+            --primary-dark: #1438a0;
+            --text: #172033;
+            --shadow: 0 10px 28px rgba(18, 43, 93, 0.08);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: linear-gradient(180deg, #edf4ff 0%, var(--bg) 100%);
+            color: var(--text);
+        }
+
+        .wrap {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 32px 20px 48px;
+        }
+
+        .panel {
+            background: var(--panel);
+            border: 1px solid var(--stroke);
+            border-radius: 18px;
+            box-shadow: var(--shadow);
+            padding: 30px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 24px;
+            padding-bottom: 18px;
+            border-bottom: 1px solid var(--stroke);
+        }
+
+        .title-group h1 {
+            margin: 0;
+            font-size: 2rem;
+        }
+
+        .subtitle {
+            margin: 6px 0 0;
+            color: #5b6b82;
+            font-size: 0.95rem;
+        }
+
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            border-radius: 999px;
+            padding: 8px 12px;
+            background: #eff6ff;
+            color: var(--primary-dark);
+            border: 1px solid #cfe1ff;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .section {
+            background: var(--panel-alt);
+            border: 1px solid var(--stroke);
+            border-radius: 14px;
+            padding: 18px;
+            margin-bottom: 22px;
+        }
+
+        .section-header {
+            margin: 0 0 16px;
+            font-size: 1rem;
+            letter-spacing: 0.02em;
+            color: var(--primary-dark);
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 18px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .field label {
+            font-weight: 700;
+            color: var(--text);
+            font-size: 0.94rem;
+        }
+
+        .field input,
+        .field textarea,
+        .field select {
+            width: 100%;
+            border: 1px solid #cedae7;
+            border-radius: 10px;
+            padding: 10px 12px;
+            background: #fff;
+            font: inherit;
+            color: var(--text);
+        }
+
+        .field input:focus,
+        .field textarea:focus,
+        .field select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+        }
+
+        .field textarea {
+            min-height: 96px;
+            resize: vertical;
+        }
+
+        .field.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .checkbox-panel {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 12px;
+            margin-top: 8px;
+        }
+
+        .checkbox-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 14px;
+            background: #fff;
+            border: 1px solid var(--stroke);
+            border-radius: 10px;
+        }
+
+        .checkbox-row input {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--primary);
+        }
+
+        .checkbox-row label {
+            font-weight: 600;
+        }
+
+        .actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 26px;
+        }
+
+        .btn {
+            border: none;
+            border-radius: 10px;
+            padding: 11px 18px;
+            font-weight: 700;
+            font-size: 0.96rem;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn.primary {
+            background: linear-gradient(180deg, var(--primary), var(--primary-dark));
+            color: white;
+        }
+
+        .btn.secondary {
+            background: #edf2f8;
+            color: var(--text);
+            border: 1px solid var(--stroke);
+        }
+
+        .btn.danger {
+            background: #b91c1c;
+            color: white;
+        }
+
+        .error {
+            margin-bottom: 16px;
+            padding: 10px 12px;
+            border-radius: 10px;
+            background: #fee2e2;
+            border: 1px solid #fecaca;
+            color: #991b1b;
+            font-weight: 600;
+        }
+
+        @media (max-width: 760px) {
+            .panel { padding: 18px; }
+            .topbar { flex-direction: column; align-items: flex-start; }
+            .grid { grid-template-columns: 1fr; }
+            .actions { flex-direction: column-reverse; }
+            .btn { width: 100%; }
+        }
+    </style>
+</h:head>
+
+<h:body>
+    <div class="wrap">
+        <div class="panel">
+            <div class="topbar">
+                <div class="title-group">
+                    <h1>Spreker bewerken</h1>
+                    <p class="subtitle">Bekijk en pas de gegevens van deze spreker aan.</p>
+                </div>
+                <div class="pill">
+                    ID: <h:outputText value="#{requestScope.speaker.id}" />
+                </div>
+            </div>
+
+            <ui:fragment rendered="#{not empty requestScope.error}">
+                <div class="error">
+                    <h:outputText value="#{requestScope.error}" />
+                </div>
+            </ui:fragment>
+
+            <form method="post" action="#{request.contextPath}/admin/speaker">
+                <h:inputHidden id="id" value="#{requestScope.speaker.id}" />
+
+                <div class="section">
+                    <h2 class="section-header">Persoonsgegevens</h2>
+
+                    <div class="grid">
+                        <div class="field">
+                            <label for="firstName">Voornaam</label>
+                            <h:inputText id="firstName"
+                                         value="#{requestScope.speaker.firstName}" />
+                        </div>
+
+                        <div class="field">
+                            <label for="infix">Tussenvoegsel</label>
+                            <h:inputText id="infix"
+                                         value="#{requestScope.speaker.infix}" />
+                        </div>
+
+                        <div class="field">
+                            <label for="lastName">Achternaam</label>
+                            <h:inputText id="lastName"
+                                         value="#{requestScope.speaker.lastName}" />
+                        </div>
+
+                        <div class="field">
+                            <label for="birthDate">Geboortedatum</label>
+                            <h:inputText id="birthDate"
+                                         pt:type="date"
+                                         value="#{requestScope.speaker.birthDate}" />
+                        </div>
+
+                        <div class="field">
+                            <label for="gender">Geslacht</label>
+                            <select id="gender" name="gender">
+                                <option value="">-- kies --</option>
+
+                                <ui:fragment rendered="#{requestScope.speaker.gender == 'FEMALE'}">
+                                    <option value="FEMALE" selected="selected">Vrouw</option>
+                                </ui:fragment>
+                                <ui:fragment rendered="#{requestScope.speaker.gender != 'FEMALE'}">
+                                    <option value="FEMALE">Vrouw</option>
+                                </ui:fragment>
+
+                                <ui:fragment rendered="#{requestScope.speaker.gender == 'MALE'}">
+                                    <option value="MALE" selected="selected">Man</option>
+                                </ui:fragment>
+                                <ui:fragment rendered="#{requestScope.speaker.gender != 'MALE'}">
+                                    <option value="MALE">Man</option>
+                                </ui:fragment>
+
+                                <ui:fragment rendered="#{requestScope.speaker.gender == 'NON_BINARY'}">
+                                    <option value="NON_BINARY" selected="selected">Non-binair</option>
+                                </ui:fragment>
+                                <ui:fragment rendered="#{requestScope.speaker.gender != 'NON_BINARY'}">
+                                    <option value="NON_BINARY">Non-binair</option>
+                                </ui:fragment>
+
+                                <ui:fragment rendered="#{requestScope.speaker.gender == 'PREFER_NOT_TO_SAY'}">
+                                    <option value="PREFER_NOT_TO_SAY" selected="selected">Zeg ik liever niet</option>
+                                </ui:fragment>
+                                <ui:fragment rendered="#{requestScope.speaker.gender != 'PREFER_NOT_TO_SAY'}">
+                                    <option value="PREFER_NOT_TO_SAY">Zeg ik liever niet</option>
+                                </ui:fragment>
+
+                                <ui:fragment rendered="#{requestScope.speaker.gender == 'OTHER'}">
+                                    <option value="OTHER" selected="selected">Anders</option>
+                                </ui:fragment>
+                                <ui:fragment rendered="#{requestScope.speaker.gender != 'OTHER'}">
+                                    <option value="OTHER">Anders</option>
+                                </ui:fragment>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2 class="section-header">Adres en contact</h2>
+
+                    <div class="grid">
+                        <div class="field">
+                            <label for="emailAddress">E-mail</label>
+                            <h:inputText id="emailAddress"
+                                         pt:type="email"
+                                         value="#{requestScope.speaker.emailAddress}" />
+                        </div>
+
+                        <div class="field">
+                            <label for="phoneNumber">Telefoon</label>
+                            <h:inputText id="phoneNumber"
+                                         value="#{requestScope.speaker.phoneNumber}" />
+                        </div>
+
+                        <div class="field">
+                            <label for="address">Adres</label>
+                            <h:inputText id="address"
+                                         value="#{requestScope.speaker.address}" />
+                        </div>
+
+                        <div class="field">
+                            <label for="postalCode">Postcode</label>
+                            <h:inputText id="postalCode"
+                                         value="#{requestScope.speaker.postalCode}" />
+                        </div>
+
+                        <div class="field">
+                            <label for="city">Plaats</label>
+                            <h:inputText id="city"
+                                         value="#{requestScope.speaker.city}" />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2 class="section-header">Sprekersinformatie</h2>
+
+                    <div class="grid">
+                        <div class="field full-width">
+                            <label for="presentationTopics">Onderwerp(en) presentatie *</label>
+                            <h:inputTextarea id="presentationTopics"
+                                             pt:required="required"
+                                             value="#{requestScope.speaker.presentationTopics}" />
+                        </div>
+
+                        <div class="field">
+                            <label for="cyclingRouteYear">Jaar route gefietst</label>
+                            <h:inputText id="cyclingRouteYear"
+                                         pt:type="number"
+                                         value="#{requestScope.speaker.cyclingRouteYear}" />
+                        </div>
+
+                        <div class="field">
+                            <label for="previousPresentationCount">Aantal eerdere presentaties</label>
+                            <h:inputText id="previousPresentationCount"
+                                         pt:type="number"
+                                         value="#{requestScope.speaker.previousPresentationCount}" />
+                        </div>
+
+                        <div class="field full-width">
+                            <label for="country">Landen gefietst</label>
+                            <h:inputText id="country"
+                                         value="#{requestScope.speaker.country}" />
+                        </div>
+
+                        <div class="field full-width">
+                            <label for="previousPresentationOccasion">Bij welke gelegenheid?</label>
+                            <h:inputTextarea id="previousPresentationOccasion"
+                                             value="#{requestScope.speaker.previousPresentationOccasion}" />
+                        </div>
+
+                        <div class="field full-width">
+                            <label for="socialLinks">Social links</label>
+                            <h:input
