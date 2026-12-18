@@ -222,8 +222,8 @@
             border: 1px solid #f4b7b3;
         }
 
-        input.validation-error,
-        input.validation-error:focus {
+        .validation-error,
+        .validation-error:focus {
             border-color: #dc2626;
             box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.16);
         }
@@ -388,21 +388,39 @@
     const sortedCountryOptions = [...countryOptions].sort((a, b) => a.localeCompare(b, "nl"));
 
     const messageEl = document.getElementById("message");
+    const speakerForm = document.getElementById("speakerForm");
     const emailInput = document.getElementById("emailAddress");
 
-    emailInput.addEventListener("invalid", () => {
-        emailInput.classList.add("validation-error");
-        emailInput.setCustomValidity(
-            emailInput.validity.valueMissing
-                ? "Vul een e-mailadres in."
-                : "Vul een geldig e-mailadres in."
-        );
-    });
+    speakerForm.addEventListener("invalid", (event) => {
+        const field = event.target;
+        field.setCustomValidity("");
+        field.classList.add("validation-error");
 
-    emailInput.addEventListener("input", () => {
-        emailInput.setCustomValidity("");
-        emailInput.classList.remove("validation-error");
-    });
+        if (field.validity.valueMissing) {
+            field.setCustomValidity(
+                field.id === "emailAddress"
+                    ? "Vul een e-mailadres in."
+                    : field.tagName === "SELECT"
+                        ? "Kies een waarde."
+                        : "Vul dit veld in."
+            );
+        } else if (field.type === "email" && field.validity.typeMismatch) {
+            field.setCustomValidity("Vul een geldig e-mailadres in.");
+        } else if (field.validity.rangeUnderflow || field.validity.rangeOverflow) {
+            field.setCustomValidity("Vul een waarde binnen het toegestane bereik in.");
+        } else if (field.validity.stepMismatch || field.validity.badInput) {
+            field.setCustomValidity("Vul een geldige waarde in.");
+        }
+    }, true);
+
+    speakerForm.addEventListener("input", clearValidation);
+    speakerForm.addEventListener("change", clearValidation);
+
+    function clearValidation(event) {
+        const field = event.target;
+        field.setCustomValidity("");
+        field.classList.remove("validation-error");
+    }
 
     function populateCountryOptions() {
         const countrySelect = document.getElementById("country");
@@ -526,7 +544,7 @@
         showMessage("Adres gevonden.", true);
     });
 
-    document.getElementById("speakerForm").addEventListener("submit", async (e) => {
+    speakerForm.addEventListener("submit", async (e) => {
         e.preventDefault();
 
         const topicEntries = Array.from(document.querySelectorAll("#topicRows .topic-row"))
@@ -547,6 +565,7 @@
         const photoFile = document.getElementById("photo").files[0];
         if (photoFile && (photoFile.size > 5 * 1024 * 1024
             || !["image/jpeg", "image/png", "image/webp"].includes(photoFile.type))) {
+            document.getElementById("photo").classList.add("validation-error");
             showMessage("De foto moet een JPG, PNG of WebP zijn van maximaal 5 MB.", false);
             return;
         }
