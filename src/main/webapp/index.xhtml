@@ -613,8 +613,15 @@
             if (res.status === 409) {
                 emailInput.classList.add("validation-error");
                 messageEl.className = "msg err";
-                messageEl.textContent = "Dit e-mailadres bestaat al en mag niet dubbel zijn. ";
+                messageEl.replaceChildren(
+                    document.createTextNode("Dit e-mailadres bestaat al en mag niet dubbel zijn. Klik "),
+                );
+
                 const loginLink = document.createElement("a");
+                loginLink.href = appContext + "/admin/login";
+                loginLink.textContent = "hier";
+                messageEl.appendChild(loginLink);
+                messageEl.appendChild(document.createTextNode(" om in te loggen."));
                 return;
             }
             showMessage(errorMessage, false);
