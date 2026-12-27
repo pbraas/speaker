@@ -50,4 +50,18 @@ public class SpeakerRepository {
         }
         return entityManager.merge(speaker);
     }
+
+    @Transactional
+    public boolean savePhoto(Long speakerId, byte[] data, String contentType) {
+        int updated = entityManager.createNativeQuery(
+                        "UPDATE speakers SET photo_data = ?1, photo_content_type = ?2 "
+                                + "WHERE id = ?3 AND photo_data IS NULL"
+                )
+                .setParameter(1, data)
+                .setParameter(2, contentType)
+                .setParameter(3, speakerId)
+                .executeUpdate();
+
+        return updated == 1;
+    }
 }

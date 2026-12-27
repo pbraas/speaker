@@ -16,6 +16,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.Period;
 import java.util.ArrayList;
 import java.util.List;
@@ -106,6 +107,9 @@ public class Speaker {
 
     @OneToMany(mappedBy = "speaker")
     private List<Presentation> presentations = new ArrayList<>();
+
+    @Column(name = "updated_at", insertable = false, updatable = false)
+    private LocalDateTime updatedAt;
 
     public Integer getAge() {
         if (birthDate == null) {

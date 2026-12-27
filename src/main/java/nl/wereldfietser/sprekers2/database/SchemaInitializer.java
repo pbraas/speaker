@@ -42,7 +42,9 @@ public final class SchemaInitializer {
                 "ALTER TABLE speakers ADD COLUMN previous_presentation_count INT NULL",
                 "ALTER TABLE speakers ADD COLUMN previous_presentation_occasion TEXT NULL",
                 "ALTER TABLE speakers ADD COLUMN info_received BOOLEAN NOT NULL DEFAULT FALSE",
-                "ALTER TABLE speakers ADD COLUMN photos_received BOOLEAN NOT NULL DEFAULT FALSE"
+                "ALTER TABLE speakers ADD COLUMN photos_received BOOLEAN NOT NULL DEFAULT FALSE",
+                "ALTER TABLE speakers ADD COLUMN photo_data MEDIUMBLOB NULL",
+                "ALTER TABLE speakers ADD COLUMN photo_content_type VARCHAR(32) NULL"
         );
 
         for (String sql : migrationStatements) {

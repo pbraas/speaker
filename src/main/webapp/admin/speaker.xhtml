@@ -5,7 +5,7 @@
       xmlns:ui="jakarta.faces.facelets"
       xmlns:pt="jakarta.faces.passthrough">
 <h:head>
-    <meta charset="UTF-8" />
+    <meta charset="UTF-8"/>
     <title>Spreker bewerken</title>
 
     <style>
@@ -20,7 +20,9 @@
             --shadow: 0 10px 28px rgba(18, 43, 93, 0.08);
         }
 
-        * { box-sizing: border-box; }
+        * {
+            box-sizing: border-box;
+        }
 
         body {
             margin: 0;
@@ -215,11 +217,26 @@
         }
 
         @media (max-width: 760px) {
-            .panel { padding: 18px; }
-            .topbar { flex-direction: column; align-items: flex-start; }
-            .grid { grid-template-columns: 1fr; }
-            .actions { flex-direction: column-reverse; }
-            .btn { width: 100%; }
+            .panel {
+                padding: 18px;
+            }
+
+            .topbar {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            .actions {
+                flex-direction: column-reverse;
+            }
+
+            .btn {
+                width: 100%;
+            }
         }
     </style>
 </h:head>
@@ -233,19 +250,56 @@
                     <p class="subtitle">Bekijk en pas de gegevens van deze spreker aan.</p>
                 </div>
                 <div class="pill">
-                    ID: <h:outputText value="#{requestScope.speaker.id}" />
+                    ID: <h:outputText value="#{requestScope.speaker.id}"/>
                 </div>
             </div>
 
             <ui:fragment rendered="#{not empty requestScope.error}">
                 <div class="error">
-                    <h:outputText value="#{requestScope.error}" />
+                    <h:outputText value="#{requestScope.error}"/>
                 </div>
             </ui:fragment>
+            <div class="section">
+                <h2 class="section-header">Foto</h2>
 
+                <ui:fragment rendered="#{requestScope.hasPhoto}">
+                    <h:graphicImage
+                            value="/admin/photo?id=#{requestScope.speaker.id}"
+                            alt="Foto van #{requestScope.speaker.fullName}"
+                            style="max-width: 240px; max-height: 240px;"/>
+
+                    <form method="post"
+                          enctype="multipart/form-data"
+                          action="#{request.contextPath}/admin/photo">
+                        <input type="hidden" name="id" value="#{requestScope.speaker.id}"/>
+                        <input type="hidden" name="csrf" value="#{sessionScope.photoCsrfToken}"/>
+                        <input type="hidden" name="action" value="delete"/>
+                        <button type="submit"
+                                onclick="return confirm('Weet je zeker dat je deze foto wilt verwijderen?');">
+                            Foto verwijderen
+                        </button>
+                    </form>
+                </ui:fragment>
+
+                <form method="post"
+                      enctype="multipart/form-data"
+                      action="#{request.contextPath}/admin/photo">
+                    <input type="hidden" name="id" value="#{requestScope.speaker.id}"/>
+                    <input type="hidden" name="csrf" value="#{sessionScope.photoCsrfToken}"/>
+                    <input type="hidden" name="action" value="replace"/>
+
+                    <label for="photo">Foto toevoegen of vervangen (JPG, PNG of WebP, max. 5 MB)</label>
+                    <input id="photo" name="photo" type="file"
+                           accept="image/jpeg,image/png,image/webp"
+                           required="required"/>
+                    <button type="submit">Foto opslaan</button>
+                </form>
+
+                <p>Fotoacties slaan wijzigingen in andere velden niet op.</p>
+            </div>
             <form method="post" action="#{request.contextPath}/admin/speaker">
-                <h:inputHidden id="id" value="#{requestScope.speaker.id}" />
-
+                <h:inputHidden id="id" value="#{requestScope.speaker.id}"/>
+                <input type="hidden" name="csrf" value="#{sessionScope.photoCsrfToken}"/>
                 <div class="section">
                     <h2 class="section-header">Persoonsgegevens</h2>
 
@@ -253,26 +307,26 @@
                         <div class="field">
                             <label for="firstName">Voornaam</label>
                             <h:inputText id="firstName"
-                                         value="#{requestScope.speaker.firstName}" />
+                                         value="#{requestScope.speaker.firstName}"/>
                         </div>
 
                         <div class="field">
                             <label for="infix">Tussenvoegsel</label>
                             <h:inputText id="infix"
-                                         value="#{requestScope.speaker.infix}" />
+                                         value="#{requestScope.speaker.infix}"/>
                         </div>
 
                         <div class="field">
                             <label for="lastName">Achternaam</label>
                             <h:inputText id="lastName"
-                                         value="#{requestScope.speaker.lastName}" />
+                                         value="#{requestScope.speaker.lastName}"/>
                         </div>
 
                         <div class="field">
                             <label for="birthDate">Geboortedatum</label>
                             <h:inputText id="birthDate"
                                          pt:type="date"
-                                         value="#{requestScope.speaker.birthDate}" />
+                                         value="#{requestScope.speaker.birthDate}"/>
                         </div>
 
                         <div class="field">
@@ -327,31 +381,31 @@
                             <label for="emailAddress">E-mail</label>
                             <h:inputText id="emailAddress"
                                          pt:type="email"
-                                         value="#{requestScope.speaker.emailAddress}" />
+                                         value="#{requestScope.speaker.emailAddress}"/>
                         </div>
 
                         <div class="field">
                             <label for="phoneNumber">Telefoon</label>
                             <h:inputText id="phoneNumber"
-                                         value="#{requestScope.speaker.phoneNumber}" />
+                                         value="#{requestScope.speaker.phoneNumber}"/>
                         </div>
 
                         <div class="field">
                             <label for="address">Adres</label>
                             <h:inputText id="address"
-                                         value="#{requestScope.speaker.address}" />
+                                         value="#{requestScope.speaker.address}"/>
                         </div>
 
                         <div class="field">
                             <label for="postalCode">Postcode</label>
                             <h:inputText id="postalCode"
-                                         value="#{requestScope.speaker.postalCode}" />
+                                         value="#{requestScope.speaker.postalCode}"/>
                         </div>
 
                         <div class="field">
                             <label for="city">Plaats</label>
                             <h:inputText id="city"
-                                         value="#{requestScope.speaker.city}" />
+                                         value="#{requestScope.speaker.city}"/>
                         </div>
                     </div>
                 </div>
@@ -364,35 +418,94 @@
                             <label for="presentationTopics">Onderwerp(en) presentatie *</label>
                             <h:inputTextarea id="presentationTopics"
                                              pt:required="required"
-                                             value="#{requestScope.speaker.presentationTopics}" />
+                                             value="#{requestScope.speaker.presentationTopics}"/>
                         </div>
 
                         <div class="field">
                             <label for="cyclingRouteYear">Jaar route gefietst</label>
                             <h:inputText id="cyclingRouteYear"
                                          pt:type="number"
-                                         value="#{requestScope.speaker.cyclingRouteYear}" />
+                                         value="#{requestScope.speaker.cyclingRouteYear}"/>
                         </div>
 
                         <div class="field">
                             <label for="previousPresentationCount">Aantal eerdere presentaties</label>
                             <h:inputText id="previousPresentationCount"
                                          pt:type="number"
-                                         value="#{requestScope.speaker.previousPresentationCount}" />
+                                         value="#{requestScope.speaker.previousPresentationCount}"/>
                         </div>
 
                         <div class="field full-width">
                             <label for="country">Landen gefietst</label>
                             <h:inputText id="country"
-                                         value="#{requestScope.speaker.country}" />
+                                         value="#{requestScope.speaker.country}"/>
                         </div>
 
                         <div class="field full-width">
                             <label for="previousPresentationOccasion">Bij welke gelegenheid?</label>
                             <h:inputTextarea id="previousPresentationOccasion"
-                                             value="#{requestScope.speaker.previousPresentationOccasion}" />
+                                             value="#{requestScope.speaker.previousPresentationOccasion}"/>
                         </div>
 
                         <div class="field full-width">
                             <label for="socialLinks">Social links</label>
-                            <h:input
+                            <h:inputTextarea id="socialLinks"
+                                             value="#{requestScope.speaker.socialLinks}"/>
+                        </div>
+
+                        <div class="field full-width">
+                            <label for="recentTravels">Reizen laatste 3 jaar</label>
+                            <h:inputTextarea id="recentTravels"
+                                             value="#{requestScope.speaker.recentTravels}"/>
+                        </div>
+
+                        <div class="field full-width">
+                            <label for="speakerNote">Opmerking spreker</label>
+                            <h:inputTextarea id="speakerNote"
+                                             value="#{requestScope.speaker.speakerNote}"/>
+                        </div>
+
+                        <div class="field full-width">
+                            <label for="adminNote">Admin opmerking</label>
+                            <h:inputTextarea id="adminNote"
+                                             value="#{requestScope.speaker.adminNote}"/>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2 class="section-header">Toestemming en status</h2>
+                    <div class="checkbox-panel">
+                        <div class="checkbox-row">
+                            <h:selectBooleanCheckbox id="infoReceived"
+                                                     value="#{requestScope.speaker.infoReceived}"/>
+                            <label for="infoReceived">Received information</label>
+                        </div>
+                        <div class="checkbox-row">
+                            <h:selectBooleanCheckbox id="photosReceived"
+                                                     value="#{requestScope.speaker.photosReceived}"/>
+                            <label for="photosReceived">Received photos</label>
+                        </div>
+                        <div class="checkbox-row">
+                            <h:selectBooleanCheckbox id="approved"
+                                                     value="#{requestScope.speaker.approved}"/>
+                            <label for="approved">Goedgekeurd</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="actions">
+                    <button class="btn danger" type="submit"
+                            name="delete" value="true"
+                            formnovalidate="formnovalidate"
+                            onclick="return confirm('Weet je zeker dat je deze spreker wilt verwijderen?');">
+                        Verwijderen
+                    </button>
+                    <a class="btn secondary" href="#{request.contextPath}/admin">Annuleren</a>
+                    <button class="btn primary" type="submit">Opslaan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</h:body>
+</html>

@@ -594,11 +594,19 @@
             adminNote: null
         };
 
-        const res = await fetch(apiBase + "/speakers", {
-            method: "POST",
-            headers: {"Content-Type": "application/json"},
-            body: JSON.stringify(payload)
-        });
+        let res;
+        try {
+            res = await fetch(apiBase + "/speakers", {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify(payload)
+            });
+        } catch (error) {
+            console.error("Registration request failed:", error);
+            speakerForm.querySelector('button[type="submit"]').disabled = true;
+            showMessage("De bevestiging van je aanmelding is niet ontvangen. Neem contact op met het sprekersteam voordat je opnieuw aanmeldt.", false);
+            return;
+        }
 
         if (!res.ok) {
             let errorMessage = "Opslaan mislukt.";
@@ -612,36 +620,53 @@
             }
             if (res.status === 409) {
                 emailInput.classList.add("validation-error");
-                messageEl.className = "msg err";
-                messageEl.replaceChildren(
-                    document.createTextNode("Dit e-mailadres bestaat al en mag niet dubbel zijn. Klik "),
-                );
-
-                const loginLink = document.createElement("a");
-                loginLink.href = appContext + "/admin/login";
-                loginLink.textContent = "hier";
-                messageEl.appendChild(loginLink);
-                messageEl.appendChild(document.createTextNode(" om in te loggen."));
+                showMessage("Dit e-mailadres bestaat al en mag niet dubbel zijn. Neem contact op met het sprekersteam.", false);
                 return;
             }
             showMessage(errorMessage, false);
             return;
         }
 
+        let saved;
+        try {
+            saved = await res.json();
+        } catch (error) {
+            console.error("Could not read the registration response:", error);
+            speakerForm.querySelector('button[type="submit"]').disabled = true;
+            showMessage(
+                "Je gegevens zijn opgeslagen, maar de bevestigingsstatus is onbekend. Neem contact met ons op.",
+                false
+            );
+            return;
+        }
+
         if (photoFile) {
             try {
-                const saved = await res.json();
-                await fetch(apiBase + "/speakers/" + encodeURIComponent(saved.id) + "/photo", {
-                    method: "POST",
-                    headers: {"Content-Type": photoFile.type},
-                    body: photoFile
-                });
+                const photoResponse = await fetch(
+                    apiBase + "/speakers/" + encodeURIComponent(saved.id) + "/photo",
+                    {
+                        method: "POST",
+                        headers: {"Content-Type": photoFile.type},
+                        body: photoFile
+                    }
+                );
+
+                if (!photoResponse.ok) {
+                    throw new Error("Foto upload failed: HTTP " + photoResponse.status);
+                }
             } catch (error) {
-                // The photo is optional and can be sent later.
+                console.error("Foto upload failed:", error);
+                speakerForm.querySelector('button[type="submit"]').disabled = true;
+                showMessage(
+                    "Je gegevens zijn opgeslagen, maar de foto kon niet worden opgeslagen. Neem contact met ons op.",
+                    false
+                );
+                return;
             }
         }
 
-        window.location.href = appContext + "/bedankt.xhtml";
+        window.location.href = appContext + "/bedankt.xhtml?email="
+            + (saved.emailSent ? "sent" : "failed");
     });
     //]]>
 </script>

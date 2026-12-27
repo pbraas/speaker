@@ -23,6 +23,8 @@ CREATE TABLE IF NOT EXISTS speakers (
     photos_received BOOLEAN NOT NULL DEFAULT FALSE,
     speaker_note TEXT NULL,
     admin_note TEXT NULL,
+    photo_data MEDIUMBLOB NULL,
+    photo_content_type VARCHAR(32) NULL,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     CONSTRAINT uq_speakers_email UNIQUE (email_address)

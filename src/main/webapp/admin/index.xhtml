@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="nl"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:p="primefaces">
+<h:head>
+    <meta charset="UTF-8" />
+    <title>Beheer sprekerlijst</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f5f8fc; margin: 0; }
+        .wrap { max-width: 1500px; margin: 0 auto; padding: 30px 20px 40px; }
+        .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        h1 { margin: 0; }
+        .logout { background: #1f2937; color: white; border: none; border-radius: 8px; padding: 10px 14px; cursor: pointer; }
+        .edit-btn { display: inline-block; text-decoration: none; font-size: 20px; padding: 6px 10px; border-radius: 6px; background: #eef6ff; }
+        .checkbox-cell { text-align: center; }
+        input[type="checkbox"] { width: 18px; height: 18px; }
+        .speakers-table .p-datatable-table { border-radius: 12px; overflow: hidden; box-shadow: 0 6px 18px rgba(0,0,0,0.06); }
+    </style>
+    <script type="text/javascript">
+        function updateSpeakerStatus(contextPath, speakerId, fieldName, checked, csrf) {
+            const value = checked ? "on" : "off";
+            const body = "speakerId=" + encodeURIComponent(speakerId)
+                + "&amp;" + encodeURIComponent(fieldName) + "=" + encodeURIComponent(value)
+                + "&amp;csrf=" + encodeURIComponent(csrf);
+            fetch(contextPath + "/admin", {
+                method: "POST",
+                headers: { "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8" },
+                credentials: "same-origin",
+                body: body
+            }).then(function (response) {
+                if (!response.ok) {
+                    throw new Error("Status wijzigen mislukt: HTTP " + response.status);
+                }
+                window.location.reload();
+            }).catch(function (error) {
+                console.error(error);
+                alert("Status wijzigen mislukt. Vernieuw de pagina en probeer opnieuw.");
+                window.location.reload();
+            });
+        }
+    </script>
+</h:head>
+<h:body>
+    <div class="wrap">
+        <div class="topbar">
+            <h1>Beheer sprekerlijst</h1>
+            <form method="post" action="#{request.contextPath}/admin/logout">
+                <input type="hidden" name="csrf" value="#{sessionScope.photoCsrfToken}" />
+                <button class="logout" type="submit">Uitloggen</button>
+            </form>
+        </div>
+
+        <h:form id="speakerTableForm">
+            <input type="hidden" name="csrf" value="#{sessionScope.photoCsrfToken}" />
+            <p:dataTable value="#{adminDashboardBean.speakers}" var="speaker" styleClass="speakers-table">
+                <p:column headerText="Naam"
+                          sortBy="#{speaker.fullName}"
+                          filterBy="#{speaker.fullName}"
+                          filterMatchMode="contains">
+                    <h:outputText value="#{speaker.fullName}" />
+                </p:column>
+                <p:column headerText="E-mail"
+                          sortBy="#{speaker.emailAddress}"
+                          filterBy="#{speaker.emailAddress}"
+                          filterMatchMode="contains">
+                    <h:outputText value="#{speaker.emailAddress}" />
+                </p:column>
+                <p:column headerText="Onderwerp presentatie"
+                          sortBy="#{speaker.presentationTopics}"
+                          filterBy="#{speaker.presentationTopics}"
+                          filterMatchMode="contains">
+                    <h:outputText value="#{speaker.presentationTopics}" />
+                </p:column>
+                <p:column headerText="Info received" styleClass="checkbox-cell">
+                    <input type="checkbox"
+                           checked="#{speaker.infoReceived ? 'checked' : null}"
+                           onchange="updateSpeakerStatus('#{request.contextPath}', '#{speaker.id}', 'infoReceived', this.checked, '#{sessionScope.photoCsrfToken}')" />
+                </p:column>
+                <p:column headerText="Photos received" styleClass="checkbox-cell">
+                    <input type="checkbox"
+                           checked="#{speaker.photosReceived ? 'checked' : null}"
+                           onchange="updateSpeakerStatus('#{request.contextPath}', '#{speaker.id}', 'photosReceived', this.checked, '#{sessionScope.photoCsrfToken}')" />
+                </p:column>
+                <p:column headerText="Goedgekeurd" styleClass="checkbox-cell">
+                    <input type="checkbox"
+                           checked="#{speaker.approved ? 'checked' : null}"
+                           onchange="updateSpeakerStatus('#{request.contextPath}', '#{speaker.id}', 'approved', this.checked, '#{sessionScope.photoCsrfToken}')" />
+                </p:column>
+                <p:column headerText="Wijzig">
+                    <a class="edit-btn" href="#{request.contextPath}/admin/speaker?id=#{speaker.id}" title="Bewerken">✎</a>
+                </p:column>
+                <p:column headerText="Datum laatste wijziging" sortBy="#{speaker.updatedAt}">
+                    <h:outputText value="#{speaker.updatedAt}">
+                        <f:convertDateTime type="localDateTime" pattern="dd-MM-yyyy HH:mm" />
+                    </h:outputText>
+                </p:column>
+                <p:column headerText="Foto">
+                    <h:graphicImage
+                            rendered="#{speaker.hasPhoto}"
+                            value="/admin/photo?id=#{speaker.id}"
+                            alt="Foto van #{speaker.fullName}"
+                            style="max-width: 80px; max-height: 80px; object-fit: cover;" />
+                </p:column>
+            </p:dataTable>
+        </h:form>
+    </div>
+</h:body>
+</html>

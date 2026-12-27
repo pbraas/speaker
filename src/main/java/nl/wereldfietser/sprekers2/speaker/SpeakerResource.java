@@ -12,11 +12,16 @@ import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import nl.wereldfietser.sprekers2.domain.Speaker;
 
+import jakarta.mail.MessagingException;
+import jakarta.mail.internet.AddressException;
+import jakarta.mail.internet.InternetAddress;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Paths;
 import java.util.List;
 import java.util.Map;
+import java.util.logging.Logger;
 
 @Path("/speakers")
 @Produces(MediaType.APPLICATION_JSON)
@@ -27,6 +32,12 @@ public class SpeakerResource {
 
     @Inject
     private SpeakerRepository speakerRepository;
+
+    private static final Logger LOGGER = Logger.getLogger(SpeakerResource.class.getName());
+
+    @Inject
+    private ConfirmationMailService confirmationMailService;
+
 
     @GET
     public List<Speaker> findAll() {
@@ -62,20 +73,22 @@ public class SpeakerResource {
                     .entity(Map.of("message", "Alleen JPG, PNG of WebP is toegestaan."))
                     .build();
         }
-        try {
-            java.nio.file.Path directory = Paths.get(System.getProperty("photo.upload.dir",
-                    System.getProperty("java.io.tmpdir") + java.io.File.separator + "sprekers-photos"));
-            Files.createDirectories(directory);
-            java.nio.file.Path target = directory.resolve("speaker-" + id + "." + extension);
-            if (Files.exists(target)) {
-                return Response.status(Response.Status.CONFLICT)
-                        .entity(Map.of("message", "Er is al een foto voor deze spreker."))
-                        .build();
+        String contentType = switch (extension) {
+            case "jpg" -> "image/jpeg";
+            case "png" -> "image/png";
+            case "webp" -> "image/webp";
+            default -> throw new IllegalStateException("Onbekend fotoformaat: " + extension);
+        };
+
+        if (!speakerRepository.savePhoto(id, data, contentType)) {
+            if (speakerRepository.findById(id) == null) {
+                return Response.status(Response.Status.NOT_FOUND).build();
             }
-            Files.write(target, data);
-        } catch (IOException e) {
-            return Response.serverError().entity(Map.of("message", "Foto kon niet worden opgeslagen.")).build();
+            return Response.status(Response.Status.CONFLICT)
+                    .entity(Map.of("message", "Er is al een foto voor deze spreker."))
+                    .build();
         }
+
         return Response.status(Response.Status.CREATED).build();
     }
 
@@ -92,33 +105,63 @@ public class SpeakerResource {
         }
         return null;
     }
-
     @POST
     public Response create(Speaker speaker) {
-        if (speaker == null || speaker.getEmailAddress() == null || speaker.getEmailAddress().isBlank()) {
+        if (speaker == null || speaker.getEmailAddress() == null
+                || speaker.getEmailAddress().isBlank()) {
             return Response.status(Response.Status.BAD_REQUEST)
                     .entity(Map.of("message", "emailAddress is verplicht."))
                     .build();
         }
 
-        Speaker existing = speakerRepository.findByEmailAddress(speaker.getEmailAddress());
+        String email = speaker.getEmailAddress().trim();
+        try {
+            InternetAddress address = new InternetAddress(email, true);
+            address.validate();
+        } catch (AddressException exception) {
+            return Response.status(Response.Status.BAD_REQUEST)
+                    .entity(Map.of("message", "Vul een geldig e-mailadres in."))
+                    .build();
+        }
+        speaker.setEmailAddress(email);
+
+        Speaker existing = speakerRepository.findByEmailAddress(email);
         if (existing != null) {
             return Response.status(Response.Status.CONFLICT)
-                    .entity(Map.of("message", "Er bestaat al een spreker met dit e-mailadres.", "speakerId", existing.getId()))
+                    .entity(Map.of(
+                            "message", "Er bestaat al een spreker met dit e-mailadres.",
+                            "speakerId", existing.getId()
+                    ))
                     .build();
         }
 
+        Speaker saved;
         try {
-            Speaker saved = speakerRepository.save(speaker);
-            return Response.status(Response.Status.CREATED).entity(saved).build();
+            saved = speakerRepository.save(speaker);
         } catch (PersistenceException exception) {
-            Speaker duplicate = speakerRepository.findByEmailAddress(speaker.getEmailAddress());
+            Speaker duplicate = speakerRepository.findByEmailAddress(email);
             if (duplicate != null) {
                 return Response.status(Response.Status.CONFLICT)
-                        .entity(Map.of("message", "Er bestaat al een spreker met dit e-mailadres.", "speakerId", duplicate.getId()))
+                        .entity(Map.of(
+                                "message", "Er bestaat al een spreker met dit e-mailadres.",
+                                "speakerId", duplicate.getId()
+                        ))
                         .build();
             }
             throw exception;
         }
+
+        boolean emailSent = false;
+        try {
+            confirmationMailService.sendConfirmation(email);
+            emailSent = true;
+        } catch (MessagingException exception) {
+            LOGGER.log(Level.WARNING,
+                    "Confirmation email failed for speaker ID " + saved.getId(), exception);
+        }
+
+        return Response.status(Response.Status.CREATED)
+                .entity(Map.of("id", saved.getId(), "emailSent", emailSent))
+                .build();
     }
 }
